@@ -25,9 +25,16 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,.filebtn:focus-w
 .filebtn{display:inline-flex;align-items:center}
 .filebtn input{position:absolute;opacity:0;width:1px;height:1px}
 textarea{box-sizing:border-box;width:100%;min-height:38vh;font:inherit;font-size:17px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-block:14px 10px;resize:vertical}
+.modes{margin-top:14px}
+#pen{display:grid;gap:8px;margin-top:10px}
+#inks .sw{width:36px}
+#sheet{display:block;width:100%;aspect-ratio:5/7;border:1px solid var(--line);border-radius:12px;background:var(--bg);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+#page{min-height:60vh;font-size:20px;line-height:1.9}
 input[type=number]{font:inherit;font-size:16px;width:5em;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 .note{color:var(--mute);font-size:.9rem;margin:8px 0}
 #msg{min-height:1.4em}
+.newrow{margin-top:12px}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
 .pages{background:var(--soft);border-radius:12px;padding:12px;margin-top:12px}
 ul{list-style:none;padding:0;margin:0}
 li{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-block:6px}
@@ -44,47 +51,71 @@ li .open{flex:1;min-width:0;border:0;text-align:start;overflow:hidden;white-spac
 input[type=color]{box-sizing:border-box;width:100%;max-width:36px;aspect-ratio:1;border:1px dashed var(--mute);border-radius:50%;padding:4px;background:var(--bg);cursor:pointer}
 </style>
 
-<div class="wrap" dir="rtl" lang="ar">
+<div class="wrap" id="app" dir="rtl" lang="ar">
   <section id="home">
-    <h1>ألوان الكلمات</h1>
-    <textarea id="input" dir="auto" placeholder="الصق النص هنا: اضغط مطولاً ثم اختر «لصق»" aria-label="النص"></textarea>
+    <div class="row between"><h1 data-t="title"></h1><select id="lang" data-a="lang"></select></div>
+    <div class="row newrow"><button class="primary" id="newpage" data-t="newpage"></button></div>
+    <textarea id="input" dir="auto" data-p="phInput" data-a="phInput"></textarea>
     <div class="row">
-      <button class="primary" id="start">ابدأ التلوين</button>
-      <label class="filebtn">فتح ملف PDF<input type="file" id="file" accept=".pdf,.txt,application/pdf,text/plain"></label>
+      <button class="primary" id="start" data-t="start"></button>
+      <label class="filebtn"><span data-t="openFile"></span><input type="file" id="file" accept=".pdf,.txt,application/pdf,text/plain"></label>
     </div>
     <div class="pages" id="pages" hidden>
       <div class="row">
         <span id="pinfo"></span>
-        <label>من صفحة <input type="number" id="from" min="1"></label>
-        <label>إلى <input type="number" id="to" min="1"></label>
-        <button class="primary" id="extract">استخراج النص</button>
+        <label><span data-t="from"></span> <input type="number" id="from" min="1"></label>
+        <label><span data-t="to"></span> <input type="number" id="to" min="1"></label>
+        <button class="primary" id="extract" data-t="extract"></button>
       </div>
     </div>
     <p class="note" id="msg" role="status"></p>
-    <h2>نصوصي</h2>
+    <h2 data-t="mine"></h2>
     <ul id="list"></ul>
-    <p class="note" id="empty">لا توجد نصوص بعد. أي نص تبدأ تلوينه يظهر هنا.</p>
+    <p class="note" id="empty" data-t="empty"></p>
     <p class="note" id="where"></p>
+  </section>
+
+  <section id="editor" hidden>
+    <div class="row between">
+      <button id="eback" data-t="back"></button>
+      <button class="primary" id="ecolor" data-t="colorWords"></button>
+    </div>
+    <div class="row modes">
+      <button id="kmode" aria-pressed="true" data-t="kb"></button>
+      <button id="pmode" aria-pressed="false" data-t="pen"></button>
+    </div>
+    <div id="pen" hidden>
+      <div class="row" id="inks"></div>
+      <div class="row">
+        <button id="thick" aria-pressed="false" data-t="thick"></button>
+        <button id="rubber" aria-pressed="false" data-t="erase"></button>
+        <button id="punto" data-t="undo"></button>
+      </div>
+      <canvas id="sheet" data-a="sheet"></canvas>
+    </div>
+    <textarea id="page" dir="auto" maxlength="30000" data-p="phPage" data-a="phPage"></textarea>
+    <p class="note" id="estate" role="status"></p>
   </section>
 
   <section id="reader" hidden>
     <div class="row between">
-      <button id="back">رجوع</button>
+      <button id="back" data-t="back"></button>
       <div class="row">
-        <button id="smaller" aria-label="تصغير الخط">أ−</button>
-        <button id="bigger" aria-label="تكبير الخط">أ+</button>
+        <button id="edit" data-t="write"></button>
+        <button id="smaller" data-a="smaller">A−</button>
+        <button id="bigger" data-a="bigger">A+</button>
       </div>
     </div>
-    <p class="note" id="status" role="status">اختر لوناً من الأسفل ثم المس الكلمة. المسها مرة ثانية بنفس اللون لإزالته.</p>
+    <p class="note" id="status" role="status"></p>
     <div id="text"></div>
     <div id="tray">
       <div class="inner">
         <div class="row" id="swatches"></div>
         <div class="row">
-          <button id="mText" aria-pressed="true">لون الخط</button>
-          <button id="mBg" aria-pressed="false">تظليل</button>
-          <button id="erase" aria-pressed="false">ممحاة</button>
-          <button id="undo" disabled>تراجع</button>
+          <button id="mText" aria-pressed="true" data-t="tText"></button>
+          <button id="mBg" aria-pressed="false" data-t="tBg"></button>
+          <button id="erase" aria-pressed="false" data-t="erase"></button>
+          <button id="undo" disabled data-t="undo"></button>
         </div>
       </div>
     </div>
@@ -97,18 +128,38 @@ input[type=color]{box-sizing:border-box;width:100%;max-width:36px;aspect-ratio:1
 (function(){
 const $=id=>document.getElementById(id);
 const MAX=30000, KEY="wordcolors.v1";
+const I18N={"ar": {"title": "ألوان الكلمات", "newpage": "صفحة جديدة للكتابة", "phInput": "الصق النص هنا: اضغط مطولاً ثم اختر «لصق»", "start": "ابدأ التلوين", "openFile": "فتح ملف PDF", "pages": "عدد الصفحات: {0}", "from": "من صفحة", "to": "إلى", "extract": "استخراج النص", "mine": "نصوصي", "empty": "لا توجد نصوص بعد. أي نص تبدأ تلوينه يظهر هنا.", "whereLocal": "يُحفظ عملك على هذا الجهاز.", "whereAcc": "يُحفظ عملك تلقائياً في حسابك.", "back": "رجوع", "write": "كتابة", "smaller": "تصغير الخط", "bigger": "تكبير الخط", "hint": "اختر لوناً من الأسفل ثم المس الكلمة. المسها مرة ثانية بنفس اللون لإزالته.", "tText": "لون الخط", "tBg": "تظليل", "erase": "ممحاة", "undo": "تراجع", "color": "لون", "other": "لون آخر", "colorWords": "تلوين الكلمات", "kb": "كيبورد", "pen": "قلم", "phPage": "اكتب هنا…", "auto": "يُحفظ ما تكتبه تلقائياً.", "full": "وصلت إلى حد الصفحة. افتح صفحة جديدة للمتابعة.", "saveFail": "تعذّر الحفظ على هذا الجهاز.", "accFail": "تعذّر الحفظ في الحساب. سيعاد المحاولة مع التغيير التالي.", "thick": "خط عريض", "penFull": "امتلأت صفحة القلم. افتح صفحة جديدة للمتابعة.", "sheet": "صفحة الكتابة بالقلم", "typeFirst": "التلوين للكلمات المكتوبة بالكيبورد. اكتب نصاً أولاً.", "hand": "صفحة بخط اليد", "blank": "صفحة فارغة", "del": "حذف", "sure": "تأكيد الحذف", "needText": "الصق نصاً أولاً أو افتح ملفاً.", "tooLong": "النص طويل ({0} حرفاً). الحد {1} حرف، فقسّمه إلى أجزاء.", "opening": "جارٍ فتح الملف…", "loaded": "تم تحميل النص. اضغط «ابدأ التلوين».", "noPdf": "لم تُحمّل أداة قراءة PDF. تأكد من الاتصال وأعد فتح الصفحة.", "choose": "اختر الصفحات التي تريدها.", "locked": "الملف محمي بكلمة سر. اختر ملفاً غير محمي.", "readFail": "تعذّرت قراءة الملف. جرّب ملفاً آخر.", "extracting": "جارٍ استخراج النص…", "noText": "لا يوجد نص في هذه الصفحات. غالباً هي صور ممسوحة ضوئياً.", "over": "النص أطول من الحد. اختر صفحات أقل.", "extracted": "تم استخراج النص. راجعه ثم اضغط «ابدأ التلوين».", "exFail": "تعذّر استخراج النص من هذا الملف.", "lang": "اللغة"}, "en": {"title": "Word Colors", "newpage": "New writing page", "phInput": "Paste your text here: press and hold, then choose “Paste”", "start": "Start coloring", "openFile": "Open PDF file", "pages": "Pages: {0}", "from": "From page", "to": "to", "extract": "Extract text", "mine": "My texts", "empty": "No texts yet. Any text you start coloring appears here.", "whereLocal": "Your work is saved on this device.", "whereAcc": "Your work is saved to your account.", "back": "Back", "write": "Write", "smaller": "Smaller text", "bigger": "Larger text", "hint": "Pick a color below, then tap a word. Tap it again with the same color to remove it.", "tText": "Text color", "tBg": "Highlight", "erase": "Eraser", "undo": "Undo", "color": "Color", "other": "Other color", "colorWords": "Color words", "kb": "Keyboard", "pen": "Pen", "phPage": "Write here…", "auto": "Your writing is saved automatically.", "full": "This page is full. Open a new page to continue.", "saveFail": "Could not save on this device.", "accFail": "Could not save to your account. It will retry with your next change.", "thick": "Thick line", "penFull": "The pen page is full. Open a new page to continue.", "sheet": "Pen writing page", "typeFirst": "Coloring works on typed words. Type some text first.", "hand": "Handwritten page", "blank": "Empty page", "del": "Delete", "sure": "Confirm delete", "needText": "Paste some text or open a file first.", "tooLong": "The text is too long ({0} characters). The limit is {1}, so split it into parts.", "opening": "Opening file…", "loaded": "Text loaded. Tap “Start coloring”.", "noPdf": "The PDF reader did not load. Check your connection and reopen the page.", "choose": "Choose the pages you want.", "locked": "This file is password protected. Choose an unprotected file.", "readFail": "Could not read the file. Try another one.", "extracting": "Extracting text…", "noText": "No text on these pages. They are probably scanned images.", "over": "The text is over the limit. Choose fewer pages.", "extracted": "Text extracted. Check it, then tap “Start coloring”.", "exFail": "Could not extract text from this file.", "lang": "Language"}, "de": {"title": "Wortfarben", "newpage": "Neue Schreibseite", "phInput": "Text hier einfügen: lange drücken, dann „Einsetzen“", "start": "Einfärben starten", "openFile": "PDF-Datei öffnen", "pages": "Seiten: {0}", "from": "Von Seite", "to": "bis", "extract": "Text auslesen", "mine": "Meine Texte", "empty": "Noch keine Texte. Jeder Text, den du einfärbst, erscheint hier.", "whereLocal": "Deine Arbeit wird auf diesem Gerät gespeichert.", "whereAcc": "Deine Arbeit wird in deinem Konto gespeichert.", "back": "Zurück", "write": "Schreiben", "smaller": "Kleinere Schrift", "bigger": "Größere Schrift", "hint": "Wähle unten eine Farbe und tippe ein Wort an. Nochmal mit derselben Farbe entfernt sie.", "tText": "Schriftfarbe", "tBg": "Markieren", "erase": "Radierer", "undo": "Rückgängig", "color": "Farbe", "other": "Andere Farbe", "colorWords": "Wörter färben", "kb": "Tastatur", "pen": "Stift", "phPage": "Hier schreiben …", "auto": "Dein Text wird automatisch gespeichert.", "full": "Die Seite ist voll. Öffne eine neue Seite.", "saveFail": "Speichern auf diesem Gerät nicht möglich.", "accFail": "Speichern im Konto fehlgeschlagen. Neuer Versuch bei der nächsten Änderung.", "thick": "Dicker Strich", "penFull": "Die Stiftseite ist voll. Öffne eine neue Seite.", "sheet": "Seite zum Schreiben mit Stift", "typeFirst": "Einfärben geht bei getippten Wörtern. Schreibe zuerst Text.", "hand": "Handschriftliche Seite", "blank": "Leere Seite", "del": "Löschen", "sure": "Löschen bestätigen", "needText": "Füge zuerst Text ein oder öffne eine Datei.", "tooLong": "Der Text ist zu lang ({0} Zeichen). Maximal {1}, teile ihn auf.", "opening": "Datei wird geöffnet …", "loaded": "Text geladen. Tippe auf „Einfärben starten“.", "noPdf": "Der PDF-Leser wurde nicht geladen. Prüfe die Verbindung und öffne die Seite neu.", "choose": "Wähle die gewünschten Seiten.", "locked": "Die Datei ist passwortgeschützt. Wähle eine ungeschützte Datei.", "readFail": "Datei nicht lesbar. Versuche eine andere.", "extracting": "Text wird ausgelesen …", "noText": "Kein Text auf diesen Seiten. Vermutlich sind es Scans.", "over": "Der Text ist zu lang. Wähle weniger Seiten.", "extracted": "Text ausgelesen. Prüfe ihn und tippe auf „Einfärben starten“.", "exFail": "Text konnte nicht ausgelesen werden.", "lang": "Sprache"}, "fr": {"title": "Couleurs des mots", "newpage": "Nouvelle page d’écriture", "phInput": "Collez le texte ici : appui long puis « Coller »", "start": "Commencer à colorier", "openFile": "Ouvrir un PDF", "pages": "Pages : {0}", "from": "De la page", "to": "à", "extract": "Extraire le texte", "mine": "Mes textes", "empty": "Aucun texte. Les textes que vous coloriez apparaissent ici.", "whereLocal": "Votre travail est enregistré sur cet appareil.", "whereAcc": "Votre travail est enregistré dans votre compte.", "back": "Retour", "write": "Écrire", "smaller": "Réduire le texte", "bigger": "Agrandir le texte", "hint": "Choisissez une couleur en bas puis touchez un mot. Touchez-le à nouveau pour l’enlever.", "tText": "Couleur du texte", "tBg": "Surligner", "erase": "Gomme", "undo": "Annuler", "color": "Couleur", "other": "Autre couleur", "colorWords": "Colorier les mots", "kb": "Clavier", "pen": "Stylet", "phPage": "Écrivez ici…", "auto": "Enregistrement automatique.", "full": "La page est pleine. Ouvrez une nouvelle page.", "saveFail": "Impossible d’enregistrer sur cet appareil.", "accFail": "Échec de l’enregistrement dans le compte. Nouvel essai à la prochaine modification.", "thick": "Trait épais", "penFull": "La page manuscrite est pleine. Ouvrez une nouvelle page.", "sheet": "Page d’écriture au stylet", "typeFirst": "Le coloriage fonctionne sur le texte tapé. Écrivez d’abord.", "hand": "Page manuscrite", "blank": "Page vide", "del": "Supprimer", "sure": "Confirmer", "needText": "Collez un texte ou ouvrez un fichier.", "tooLong": "Texte trop long ({0} caractères). Limite : {1}. Divisez-le.", "opening": "Ouverture du fichier…", "loaded": "Texte chargé. Touchez « Commencer à colorier ».", "noPdf": "Le lecteur PDF ne s’est pas chargé. Vérifiez la connexion et rouvrez la page.", "choose": "Choisissez les pages voulues.", "locked": "Fichier protégé par mot de passe. Choisissez-en un autre.", "readFail": "Lecture impossible. Essayez un autre fichier.", "extracting": "Extraction du texte…", "noText": "Aucun texte sur ces pages. Ce sont sans doute des images numérisées.", "over": "Texte trop long. Choisissez moins de pages.", "extracted": "Texte extrait. Vérifiez-le puis touchez « Commencer à colorier ».", "exFail": "Impossible d’extraire le texte.", "lang": "Langue"}, "es": {"title": "Colores de palabras", "newpage": "Nueva página para escribir", "phInput": "Pega el texto aquí: mantén pulsado y elige «Pegar»", "start": "Empezar a colorear", "openFile": "Abrir PDF", "pages": "Páginas: {0}", "from": "De la página", "to": "a", "extract": "Extraer texto", "mine": "Mis textos", "empty": "Aún no hay textos. Los que colorees aparecerán aquí.", "whereLocal": "Tu trabajo se guarda en este dispositivo.", "whereAcc": "Tu trabajo se guarda en tu cuenta.", "back": "Atrás", "write": "Escribir", "smaller": "Letra más pequeña", "bigger": "Letra más grande", "hint": "Elige un color abajo y toca una palabra. Tócala otra vez para quitarlo.", "tText": "Color de letra", "tBg": "Resaltar", "erase": "Borrador", "undo": "Deshacer", "color": "Color", "other": "Otro color", "colorWords": "Colorear palabras", "kb": "Teclado", "pen": "Lápiz", "phPage": "Escribe aquí…", "auto": "Se guarda automáticamente.", "full": "La página está llena. Abre una nueva.", "saveFail": "No se pudo guardar en este dispositivo.", "accFail": "No se pudo guardar en la cuenta. Se reintentará con el próximo cambio.", "thick": "Trazo grueso", "penFull": "La página a mano está llena. Abre una nueva.", "sheet": "Página para escribir a mano", "typeFirst": "Solo se colorea el texto tecleado. Escribe algo primero.", "hand": "Página manuscrita", "blank": "Página vacía", "del": "Borrar", "sure": "Confirmar", "needText": "Pega un texto o abre un archivo.", "tooLong": "Texto demasiado largo ({0} caracteres). El límite es {1}; divídelo.", "opening": "Abriendo archivo…", "loaded": "Texto cargado. Toca «Empezar a colorear».", "noPdf": "No se cargó el lector de PDF. Revisa la conexión y vuelve a abrir.", "choose": "Elige las páginas.", "locked": "Archivo protegido con contraseña. Elige otro.", "readFail": "No se pudo leer el archivo. Prueba otro.", "extracting": "Extrayendo texto…", "noText": "No hay texto en estas páginas. Probablemente son imágenes escaneadas.", "over": "El texto supera el límite. Elige menos páginas.", "extracted": "Texto extraído. Revísalo y toca «Empezar a colorear».", "exFail": "No se pudo extraer el texto.", "lang": "Idioma"}, "it": {"title": "Colori delle parole", "newpage": "Nuova pagina di scrittura", "phInput": "Incolla qui il testo: tieni premuto e scegli «Incolla»", "start": "Inizia a colorare", "openFile": "Apri PDF", "pages": "Pagine: {0}", "from": "Da pagina", "to": "a", "extract": "Estrai testo", "mine": "I miei testi", "empty": "Nessun testo. I testi che colori appaiono qui.", "whereLocal": "Il lavoro è salvato su questo dispositivo.", "whereAcc": "Il lavoro è salvato nel tuo account.", "back": "Indietro", "write": "Scrivi", "smaller": "Testo più piccolo", "bigger": "Testo più grande", "hint": "Scegli un colore e tocca una parola. Toccala di nuovo per rimuoverlo.", "tText": "Colore testo", "tBg": "Evidenzia", "erase": "Gomma", "undo": "Annulla", "color": "Colore", "other": "Altro colore", "colorWords": "Colora parole", "kb": "Tastiera", "pen": "Penna", "phPage": "Scrivi qui…", "auto": "Salvataggio automatico.", "full": "La pagina è piena. Aprine una nuova.", "saveFail": "Impossibile salvare su questo dispositivo.", "accFail": "Salvataggio nell’account fallito. Nuovo tentativo alla prossima modifica.", "thick": "Tratto spesso", "penFull": "La pagina a penna è piena. Aprine una nuova.", "sheet": "Pagina per scrivere a penna", "typeFirst": "Si colora il testo digitato. Scrivi prima qualcosa.", "hand": "Pagina a mano", "blank": "Pagina vuota", "del": "Elimina", "sure": "Conferma", "needText": "Incolla un testo o apri un file.", "tooLong": "Testo troppo lungo ({0} caratteri). Limite {1}: dividilo.", "opening": "Apertura file…", "loaded": "Testo caricato. Tocca «Inizia a colorare».", "noPdf": "Lettore PDF non caricato. Controlla la connessione e riapri.", "choose": "Scegli le pagine.", "locked": "File protetto da password. Scegline un altro.", "readFail": "Impossibile leggere il file. Provane un altro.", "extracting": "Estrazione del testo…", "noText": "Nessun testo in queste pagine. Probabilmente sono scansioni.", "over": "Testo oltre il limite. Scegli meno pagine.", "extracted": "Testo estratto. Controllalo e tocca «Inizia a colorare».", "exFail": "Impossibile estrarre il testo.", "lang": "Lingua"}, "tr": {"title": "Kelime Renkleri", "newpage": "Yeni yazı sayfası", "phInput": "Metni buraya yapıştırın: basılı tutup “Yapıştır”ı seçin", "start": "Boyamaya başla", "openFile": "PDF aç", "pages": "Sayfa sayısı: {0}", "from": "Başlangıç sayfası", "to": "bitiş", "extract": "Metni çıkar", "mine": "Metinlerim", "empty": "Henüz metin yok. Boyadığınız metinler burada görünür.", "whereLocal": "Çalışmanız bu cihaza kaydedilir.", "whereAcc": "Çalışmanız hesabınıza kaydedilir.", "back": "Geri", "write": "Yaz", "smaller": "Yazıyı küçült", "bigger": "Yazıyı büyüt", "hint": "Aşağıdan renk seçip kelimeye dokunun. Kaldırmak için tekrar dokunun.", "tText": "Yazı rengi", "tBg": "Vurgula", "erase": "Silgi", "undo": "Geri al", "color": "Renk", "other": "Başka renk", "colorWords": "Kelimeleri boya", "kb": "Klavye", "pen": "Kalem", "phPage": "Buraya yazın…", "auto": "Yazdıklarınız otomatik kaydedilir.", "full": "Sayfa doldu. Yeni sayfa açın.", "saveFail": "Bu cihaza kaydedilemedi.", "accFail": "Hesaba kaydedilemedi. Sonraki değişiklikte tekrar denenecek.", "thick": "Kalın çizgi", "penFull": "Kalem sayfası doldu. Yeni sayfa açın.", "sheet": "Kalemle yazı sayfası", "typeFirst": "Boyama klavyeyle yazılan metinde çalışır. Önce metin yazın.", "hand": "El yazısı sayfası", "blank": "Boş sayfa", "del": "Sil", "sure": "Silmeyi onayla", "needText": "Önce metin yapıştırın veya dosya açın.", "tooLong": "Metin çok uzun ({0} karakter). Sınır {1}; bölün.", "opening": "Dosya açılıyor…", "loaded": "Metin yüklendi. “Boyamaya başla”ya dokunun.", "noPdf": "PDF okuyucu yüklenmedi. Bağlantıyı kontrol edip sayfayı yeniden açın.", "choose": "İstediğiniz sayfaları seçin.", "locked": "Dosya parola korumalı. Başka dosya seçin.", "readFail": "Dosya okunamadı. Başka bir dosya deneyin.", "extracting": "Metin çıkarılıyor…", "noText": "Bu sayfalarda metin yok. Muhtemelen taranmış görüntüler.", "over": "Metin sınırı aşıyor. Daha az sayfa seçin.", "extracted": "Metin çıkarıldı. Kontrol edip “Boyamaya başla”ya dokunun.", "exFail": "Metin çıkarılamadı.", "lang": "Dil"}, "ru": {"title": "Цвета слов", "newpage": "Новая страница для письма", "phInput": "Вставьте текст: нажмите и удерживайте, затем «Вставить»", "start": "Начать раскрашивать", "openFile": "Открыть PDF", "pages": "Страниц: {0}", "from": "Со страницы", "to": "по", "extract": "Извлечь текст", "mine": "Мои тексты", "empty": "Пока нет текстов. Раскрашенные тексты появятся здесь.", "whereLocal": "Работа сохраняется на этом устройстве.", "whereAcc": "Работа сохраняется в вашем аккаунте.", "back": "Назад", "write": "Писать", "smaller": "Уменьшить шрифт", "bigger": "Увеличить шрифт", "hint": "Выберите цвет внизу и коснитесь слова. Коснитесь снова, чтобы убрать.", "tText": "Цвет текста", "tBg": "Выделение", "erase": "Ластик", "undo": "Отменить", "color": "Цвет", "other": "Другой цвет", "colorWords": "Раскрасить слова", "kb": "Клавиатура", "pen": "Перо", "phPage": "Пишите здесь…", "auto": "Текст сохраняется автоматически.", "full": "Страница заполнена. Откройте новую.", "saveFail": "Не удалось сохранить на устройстве.", "accFail": "Не удалось сохранить в аккаунт. Повтор при следующем изменении.", "thick": "Толстая линия", "penFull": "Рукописная страница заполнена. Откройте новую.", "sheet": "Страница для письма пером", "typeFirst": "Раскрашивается набранный текст. Сначала напишите его.", "hand": "Рукописная страница", "blank": "Пустая страница", "del": "Удалить", "sure": "Подтвердить", "needText": "Вставьте текст или откройте файл.", "tooLong": "Текст слишком длинный ({0} знаков). Предел {1}, разделите его.", "opening": "Открытие файла…", "loaded": "Текст загружен. Нажмите «Начать раскрашивать».", "noPdf": "Чтение PDF не загрузилось. Проверьте связь и откройте снова.", "choose": "Выберите страницы.", "locked": "Файл защищён паролем. Выберите другой.", "readFail": "Не удалось прочитать файл. Попробуйте другой.", "extracting": "Извлечение текста…", "noText": "На этих страницах нет текста. Вероятно, это сканы.", "over": "Текст превышает предел. Выберите меньше страниц.", "extracted": "Текст извлечён. Проверьте и нажмите «Начать раскрашивать».", "exFail": "Не удалось извлечь текст.", "lang": "Язык"}, "uk": {"title": "Кольори слів", "newpage": "Нова сторінка для письма", "phInput": "Вставте текст: натисніть і утримуйте, потім «Вставити»", "start": "Почати розфарбовувати", "openFile": "Відкрити PDF", "pages": "Сторінок: {0}", "from": "Зі сторінки", "to": "по", "extract": "Витягти текст", "mine": "Мої тексти", "empty": "Текстів ще немає. Розфарбовані тексти з’являться тут.", "whereLocal": "Робота зберігається на цьому пристрої.", "whereAcc": "Робота зберігається у вашому обліковому записі.", "back": "Назад", "write": "Писати", "smaller": "Менший шрифт", "bigger": "Більший шрифт", "hint": "Виберіть колір унизу й торкніться слова. Торкніться ще раз, щоб прибрати.", "tText": "Колір тексту", "tBg": "Виділення", "erase": "Гумка", "undo": "Скасувати", "color": "Колір", "other": "Інший колір", "colorWords": "Розфарбувати слова", "kb": "Клавіатура", "pen": "Перо", "phPage": "Пишіть тут…", "auto": "Текст зберігається автоматично.", "full": "Сторінка заповнена. Відкрийте нову.", "saveFail": "Не вдалося зберегти на пристрої.", "accFail": "Не вдалося зберегти в обліковий запис. Повтор після наступної зміни.", "thick": "Товста лінія", "penFull": "Рукописна сторінка заповнена. Відкрийте нову.", "sheet": "Сторінка для письма пером", "typeFirst": "Розфарбовується набраний текст. Спершу напишіть його.", "hand": "Рукописна сторінка", "blank": "Порожня сторінка", "del": "Видалити", "sure": "Підтвердити", "needText": "Вставте текст або відкрийте файл.", "tooLong": "Текст задовгий ({0} знаків). Межа {1}, розділіть його.", "opening": "Відкриття файлу…", "loaded": "Текст завантажено. Натисніть «Почати розфарбовувати».", "noPdf": "Читач PDF не завантажився. Перевірте з’єднання й відкрийте знову.", "choose": "Виберіть сторінки.", "locked": "Файл захищений паролем. Виберіть інший.", "readFail": "Не вдалося прочитати файл. Спробуйте інший.", "extracting": "Витягування тексту…", "noText": "На цих сторінках немає тексту. Ймовірно, це скани.", "over": "Текст перевищує межу. Виберіть менше сторінок.", "extracted": "Текст витягнуто. Перевірте й натисніть «Почати розфарбовувати».", "exFail": "Не вдалося витягти текст.", "lang": "Мова"}, "fa": {"title": "رنگ واژه‌ها", "newpage": "صفحه نوشتن تازه", "phInput": "متن را اینجا بچسبانید: نگه دارید و «چسباندن» را بزنید", "start": "شروع رنگ‌آمیزی", "openFile": "باز کردن PDF", "pages": "تعداد صفحه‌ها: {0}", "from": "از صفحه", "to": "تا", "extract": "استخراج متن", "mine": "متن‌های من", "empty": "هنوز متنی نیست. متن‌هایی که رنگ می‌کنید اینجا می‌آیند.", "whereLocal": "کار شما روی این دستگاه ذخیره می‌شود.", "whereAcc": "کار شما در حسابتان ذخیره می‌شود.", "back": "بازگشت", "write": "نوشتن", "smaller": "قلم کوچک‌تر", "bigger": "قلم بزرگ‌تر", "hint": "رنگی از پایین انتخاب کنید و واژه را لمس کنید. برای حذف دوباره لمس کنید.", "tText": "رنگ متن", "tBg": "هایلایت", "erase": "پاک‌کن", "undo": "واگرد", "color": "رنگ", "other": "رنگ دیگر", "colorWords": "رنگ کردن واژه‌ها", "kb": "صفحه‌کلید", "pen": "قلم", "phPage": "اینجا بنویسید…", "auto": "نوشته خودکار ذخیره می‌شود.", "full": "صفحه پر شد. صفحه تازه باز کنید.", "saveFail": "ذخیره روی این دستگاه ممکن نشد.", "accFail": "ذخیره در حساب ناموفق بود. با تغییر بعدی دوباره تلاش می‌شود.", "thick": "خط ضخیم", "penFull": "صفحه دست‌نویس پر شد. صفحه تازه باز کنید.", "sheet": "صفحه نوشتن با قلم", "typeFirst": "رنگ‌آمیزی برای متن تایپ‌شده است. ابتدا متن بنویسید.", "hand": "صفحه دست‌نویس", "blank": "صفحه خالی", "del": "حذف", "sure": "تأیید حذف", "needText": "ابتدا متنی بچسبانید یا فایلی باز کنید.", "tooLong": "متن بلند است ({0} نویسه). حد {1} است؛ آن را بخش کنید.", "opening": "در حال باز کردن فایل…", "loaded": "متن بارگذاری شد. «شروع رنگ‌آمیزی» را بزنید.", "noPdf": "خواننده PDF بارگذاری نشد. اتصال را بررسی و صفحه را دوباره باز کنید.", "choose": "صفحه‌ها را انتخاب کنید.", "locked": "فایل رمز دارد. فایل دیگری انتخاب کنید.", "readFail": "خواندن فایل ممکن نشد. فایل دیگری امتحان کنید.", "extracting": "در حال استخراج متن…", "noText": "در این صفحه‌ها متنی نیست. احتمالاً تصویر اسکن‌شده‌اند.", "over": "متن از حد بیشتر است. صفحه‌های کمتری انتخاب کنید.", "extracted": "متن استخراج شد. بررسی کنید و «شروع رنگ‌آمیزی» را بزنید.", "exFail": "استخراج متن ممکن نشد.", "lang": "زبان"}};
+const LANGS=[["ar", "العربية"], ["en", "English"], ["de", "Deutsch"], ["fr", "Français"], ["es", "Español"], ["it", "Italiano"], ["tr", "Türkçe"], ["ru", "Русский"], ["uk", "Українська"], ["fa", "فارسی"]];
+let lang="en";
+const S=(k,...a)=>I18N[lang][k].replace(/\{(\d)\}/g,(m,i)=>a[i]);
+// languages written without spaces are split into words by the browser
+const NOSPACE=/[\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF]/;
+const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:"word"}):null;
+function tokens(line){
+  const out=[];
+  for(const part of line.split(/(\s+)/)){
+    if(!part)continue;
+    if(!seg||!NOSPACE.test(part)){out.push(part);continue}
+    let word="";
+    for(const x of seg.segment(part)){
+      if(x.isWordLike){if(word)out.push(word);word=x.segment}else word+=x.segment;
+    }
+    if(word)out.push(word);
+  }
+  return out;
+}
 const COLORS=[["#d92d20","أحمر"],["#e8710a","برتقالي"],["#e3b505","أصفر"],["#16833a","أخضر"],["#0b8fa8","فيروزي"],["#2456d6","أزرق"],["#7a36c9","بنفسجي"],["#d6327f","وردي"],["#8a5a2b","بني"],["#8f1d14","أحمر غامق"],["#f2766b","مرجاني"],["#f59bc4","وردي فاتح"],["#b0209e","أرجواني"],["#a78bfa","بنفسجي فاتح"],["#14307a","كحلي"],["#38a3f5","أزرق سماوي"],["#2dd4bf","نعناعي"],["#0f5132","أخضر غامق"],["#7cc424","أخضر فاتح"],["#808000","زيتي"],["#6b7280","رمادي"]];
 let docs={}, cur=null, color=COLORS[0][0], mode="T", erasing=false, history=[], size=22, pdf=null, pdfName="";
 let col=null, timer=null, chain=Promise.resolve();
 const dirty=new Set();
 
 function readLocal(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
-function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify({docs,size}));return true}catch(e){return false}}
-const saved=readLocal(); docs=saved.docs||{}; size=saved.size||22;
+function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify({docs,size,lang:chosen}));return true}catch(e){return false}}
+const saved=readLocal(); let chosen=saved.lang; lang=[chosen,...(navigator.languages||[navigator.language]).map(x=>String(x).slice(0,2))].find(x=>I18N[x])||"en"; docs=saved.docs||{}; size=saved.size||22;
 
 function save(id){
   dirty.add(id); const ok=writeLocal();
-  if(!col&&!ok) $("status").textContent="تعذّر الحفظ على هذا الجهاز.";
+  if(!col&&!ok) $("status").textContent=S("saveFail");
   clearTimeout(timer); timer=setTimeout(flush,700);
 }
 function flush(){
@@ -117,20 +168,21 @@ function flush(){
   for(const id of [...dirty]){
     dirty.delete(id);
     chain=chain.then(()=>docs[id]?col.doc(id).set(docs[id]):col.doc(id).delete())
-      .catch(()=>{dirty.add(id);const t="تعذّر الحفظ في الحساب. سيعاد المحاولة مع التغيير التالي.";$("status").textContent=t;$("msg").textContent=t});
+      .catch(()=>{dirty.add(id);const t=S("accFail");$("status").textContent=t;$("msg").textContent=t});
   }
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){keepPage();flush()}});
 
 function renderList(){
   const ids=Object.keys(docs).sort((a,b)=>docs[b].updated-docs[a].updated);
   $("list").replaceChildren(...ids.map(id=>{
     const li=document.createElement("li"),o=document.createElement("button"),d=document.createElement("button");
-    o.className="open";o.dir="auto";o.textContent=docs[id].text.slice(0,80);o.onclick=()=>open(id);
-    d.className="del";d.textContent="حذف";
+    o.className="open";o.dir="auto";const t=docs[id].text.trim(),hand=docs[id].ink&&docs[id].ink.length;
+    o.textContent=t?t.slice(0,80):hand?S("hand"):S("blank");o.onclick=()=>t?open(id):write(id);
+    d.className="del";d.textContent=S("del");
     d.onclick=()=>{
       if(d.dataset.sure){delete docs[id];save(id);renderList()}
-      else{d.dataset.sure="1";d.textContent="تأكيد الحذف";setTimeout(()=>{delete d.dataset.sure;d.textContent="حذف"},3500)}
+      else{d.dataset.sure="1";d.textContent=S("sure");setTimeout(()=>{delete d.dataset.sure;d.textContent=S("del")},3500)}
     };
     li.append(o,d);return li;
   }));
@@ -144,12 +196,11 @@ function paint(el,v){
   if(v[0]==="T")el.style.color=c; else el.style.backgroundColor=c+"55";
 }
 function open(id){
-  cur=id;history=[];$("undo").disabled=true;
+  $("status").textContent=S("hint");cur=id;history=[];$("undo").disabled=true;
   let n=0;
   $("text").replaceChildren(...docs[id].text.split("\n").map(line=>{
     const p=document.createElement("p");p.dir="auto";
-    for(const part of line.split(/(\s+)/)){
-      if(!part)continue;
+    for(const part of tokens(line)){
       if(/^\s+$/.test(part)){p.append(part);continue}
       const s=document.createElement("span");s.className="w";s.textContent=part;s.dataset.i=n++;
       paint(s,docs[id].colors[s.dataset.i]);p.append(s);
@@ -183,10 +234,10 @@ function tray(){
   $("erase").setAttribute("aria-pressed",String(erasing));
 }
 for(const [c,name] of COLORS){
-  const b=document.createElement("button");b.className="sw";b.style.background=c;b.dataset.c=c;b.setAttribute("aria-label",name);
+  const b=document.createElement("button");b.className="sw";b.style.background=c;b.dataset.c=c;b.dataset.n=$("swatches").children.length+1;
   b.onclick=()=>{color=c;erasing=false;tray()};$("swatches").append(b);
 }
-const pick=document.createElement("input");pick.type="color";pick.id="custom";pick.value="#555555";pick.setAttribute("aria-label","لون آخر");
+const pick=document.createElement("input");pick.type="color";pick.id="custom";pick.value="#555555";pick.dataset.a="other";
 pick.oninput=pick.onclick=()=>{color=pick.value;erasing=false;tray()};$("swatches").append(pick);
 $("mText").onclick=()=>{mode="T";erasing=false;tray()};
 $("mBg").onclick=()=>{mode="B";erasing=false;tray()};
@@ -195,10 +246,129 @@ function setSize(n){size=Math.min(40,Math.max(15,n));$("text").style.setProperty
 $("smaller").onclick=()=>setSize(size-2);$("bigger").onclick=()=>setSize(size+2);
 $("back").onclick=()=>{flush();$("reader").hidden=true;$("home").hidden=false;renderList();scrollTo(0,0)};
 
+let eid=null,base=null,fresh=false,etimer=null;
+const words=t=>t.split("\n").flatMap(tokens).filter(x=>x.trim());
+// keep each color on its word after the text changes (longest common subsequence)
+function remap(oldText,colors,newText){
+  const a=words(oldText),b=words(newText),out={};
+  const keep=(i,j)=>{if(colors[i])out[j]=colors[i]};
+  let s=0,x=a.length,y=b.length;
+  while(s<x&&s<y&&a[s]===b[s]){keep(s,s);s++}
+  while(x>s&&y>s&&a[x-1]===b[y-1]){x--;y--;keep(x,y)}
+  const n=x-s,m=y-s,W=m+1;
+  if(n&&m&&n*m<=4e6){
+    const L=new Uint16Array((n+1)*W);
+    for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)
+      L[i*W+j]=a[s+i]===b[s+j]?L[(i+1)*W+j+1]+1:Math.max(L[(i+1)*W+j],L[i*W+j+1]);
+    for(let i=0,j=0;i<n&&j<m;){
+      if(a[s+i]===b[s+j]){keep(s+i,s+j);i++;j++}
+      else if(L[(i+1)*W+j]>=L[i*W+j+1])i++;else j++;
+    }
+  }else if(n===m){for(let i=0;i<n;i++)keep(s+i,s+i)}
+  // a single corrected word keeps its color
+  if(n===1&&m===1)keep(s,s);
+  return out;
+}
+let ink=[],inkChanged=false,stroke=null,pencil=false,penColor="#1b1d22",wide=false,rubber=false;
+const INKMAX=80000, sheet=$("sheet"), g=sheet.getContext("2d");
+function draw(){
+  const w=sheet.clientWidth;if(!w)return;
+  const r=window.devicePixelRatio||1,W=Math.round(w*r),H=Math.round(w*1.4*r);
+  if(sheet.width!==W||sheet.height!==H){sheet.width=W;sheet.height=H}
+  g.setTransform(W/1000,0,0,W/1000,0,0);g.clearRect(0,0,1000,1400);
+  g.lineCap=g.lineJoin="round";
+  for(const k of ink)line(k,0);
+}
+function line(k,from){
+  const p=k.p;g.strokeStyle=k.c;g.lineWidth=k.w;g.beginPath();g.moveTo(p[from],p[from+1]);
+  if(p.length===2)g.lineTo(p[0]+.1,p[1]);
+  for(let i=from+2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);
+  g.stroke();
+}
+function at(e){const b=sheet.getBoundingClientRect();return [Math.round((e.clientX-b.left)*1000/b.width),Math.round((e.clientY-b.top)*1000/b.width)]}
+function changed(){inkChanged=true;clearTimeout(etimer);etimer=setTimeout(keepPage,400)}
+function rub(x,y){
+  const n=ink.length;
+  ink=ink.filter(k=>{for(let i=0;i<k.p.length;i+=2){
+    const ax=k.p[i],ay=k.p[i+1],bx=k.p[i+2]??ax,by=k.p[i+3]??ay,dx=bx-ax,dy=by-ay;
+    const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));
+    if(Math.hypot(x-ax-t*dx,y-ay-t*dy)<25)return false}return true});
+  if(ink.length!==n){draw();changed()}
+}
+sheet.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="pen")pencil=true;
+  if(stroke||e.button>0||(pencil&&e.pointerType==="touch"))return;
+  e.preventDefault();
+  const [x,y]=at(e);
+  if(!rubber&&JSON.stringify(ink).length>INKMAX){$("estate").textContent=S("penFull");return}
+  try{sheet.setPointerCapture(e.pointerId)}catch(x){}
+  stroke={id:e.pointerId,k:rubber?null:{c:penColor,w:wide?12:5,p:[x,y]}};
+  if(rubber)rub(x,y);else{ink.push(stroke.k);line(stroke.k,0)}
+});
+sheet.addEventListener("pointermove",e=>{
+  if(!stroke||e.pointerId!==stroke.id)return;
+  const [x,y]=at(e);if(!stroke.k){rub(x,y);return}
+  const p=stroke.k.p,n=p.length;
+  if(Math.hypot(x-p[n-2],y-p[n-1])<3)return;
+  p.push(x,y);line(stroke.k,n-2);
+});
+function end(e){if(stroke&&e.pointerId===stroke.id){const drew=stroke.k;stroke=null;if(drew)changed()}}
+sheet.addEventListener("pointerup",end);sheet.addEventListener("pointercancel",end);
+function penTray(){
+  $("inks").querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",String(!rubber&&b.dataset.c===penColor)));
+  $("rubber").setAttribute("aria-pressed",String(rubber));$("thick").setAttribute("aria-pressed",String(wide));
+}
+for(const [c,name] of [["#1b1d22","أسود"],["#d92d20","أحمر"],["#2456d6","أزرق"],["#16833a","أخضر"],["#e8710a","برتقالي"],["#7a36c9","بنفسجي"],["#d6327f","وردي"]]){
+  const b=document.createElement("button");b.className="sw";b.style.background=c;b.dataset.c=c;b.dataset.n=$("inks").children.length+1;
+  b.onclick=()=>{penColor=c;rubber=false;penTray()};$("inks").append(b);
+}
+$("thick").onclick=()=>{wide=!wide;penTray()};
+$("rubber").onclick=()=>{rubber=!rubber;penTray()};
+$("punto").onclick=()=>{if(ink.length){ink.pop();draw();changed()}};
+function setMode(pen){
+  $("pen").hidden=!pen;$("page").hidden=pen;
+  $("pmode").setAttribute("aria-pressed",String(pen));$("kmode").setAttribute("aria-pressed",String(!pen));
+  if(pen){$("page").blur();penTray();draw()}else $("page").focus();
+}
+$("kmode").onclick=()=>setMode(false);$("pmode").onclick=()=>setMode(true);
+addEventListener("resize",()=>{if(!$("editor").hidden&&!$("pen").hidden)draw()});
+
+function write(id){
+  eid=id||"t"+Date.now().toString(36);fresh=!id;
+  base=id?{text:docs[id].text,colors:{...docs[id].colors}}:{text:"",colors:{}};
+  $("page").value=base.text;$("estate").textContent=S("auto");
+  ink=JSON.parse(JSON.stringify((id&&docs[id].ink)||[]));inkChanged=false;stroke=null;
+  $("home").hidden=$("reader").hidden=true;$("editor").hidden=false;scrollTo(0,0);setMode(!base.text&&ink.length>0);
+}
+function keepPage(){
+  clearTimeout(etimer);if(!eid)return;
+  const t=$("page").value.replace(/\r/g,"");
+  const d=docs[eid];
+  if(!t.trim()&&!ink.length){
+    if(fresh){if(d){delete docs[eid];save(eid)}return}
+  }
+  if(d?(d.text===t&&!inkChanged):(!t.trim()&&!ink.length))return;
+  docs[eid]={text:t,colors:remap(base.text,base.colors,t),ink:JSON.parse(JSON.stringify(ink)),updated:Date.now()};inkChanged=false;save(eid);
+  if(!col&&!writeLocal())$("estate").textContent=S("saveFail");
+}
+$("page").oninput=()=>{
+  clearTimeout(etimer);etimer=setTimeout(keepPage,400);
+  $("estate").textContent=$("page").value.length>=MAX?S("full"):S("auto");
+};
+function leave(){keepPage();const id=eid;eid=null;flush();$("editor").hidden=true;return id}
+$("newpage").onclick=()=>write(null);
+$("edit").onclick=()=>{if(docs[cur])write(cur)};
+$("eback").onclick=()=>{leave();$("home").hidden=false;renderList();scrollTo(0,0)};
+$("ecolor").onclick=()=>{
+  if(!$("page").value.trim()){$("estate").textContent=S("typeFirst");return}
+  open(leave());
+};
+addEventListener("pagehide",()=>{keepPage();flush()});
+
 $("start").onclick=()=>{
   const t=$("input").value.replace(/\r/g,"").trim();
-  if(!t){$("msg").textContent="الصق نصاً أولاً أو افتح ملفاً.";return}
-  if(t.length>MAX){$("msg").textContent="النص طويل ("+t.length+" حرفاً). الحد "+MAX+" حرف، فقسّمه إلى أجزاء.";return}
+  if(!t){$("msg").textContent=S("needText");return}
+  if(t.length>MAX){$("msg").textContent=S("tooLong",t.length,MAX);return}
   const id="t"+Date.now().toString(36);
   docs[id]={text:t,colors:{},updated:Date.now()};
   save(id);$("input").value="";$("msg").textContent="";open(id);
@@ -206,21 +376,21 @@ $("start").onclick=()=>{
 
 $("file").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
-  $("pages").hidden=true;$("msg").textContent="جارٍ فتح الملف…";
+  $("pages").hidden=true;$("msg").textContent=S("opening");
   try{
-    if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){$("input").value=await f.text();$("msg").textContent="تم تحميل النص. اضغط «ابدأ التلوين».";return}
-    if(!window.pdfjsLib){$("msg").textContent="لم تُحمّل أداة قراءة PDF. تأكد من الاتصال وأعد فتح الصفحة.";return}
-    pdf=await pdfjsLib.getDocument({isEvalSupported:false,data:new Uint8Array(await f.arrayBuffer())}).promise;
-    $("pinfo").textContent="عدد الصفحات: "+pdf.numPages;
+    if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){$("input").value=await f.text();$("msg").textContent=S("loaded");return}
+    if(!window.pdfjsLib){$("msg").textContent=S("noPdf");return}
+    pdf=await pdfjsLib.getDocument({cMapUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",cMapPacked:true,data:new Uint8Array(await f.arrayBuffer())}).promise;
+    $("pinfo").textContent=S("pages",pdf.numPages);
     $("from").value=1;$("to").value=Math.min(pdf.numPages,5);
     $("from").max=$("to").max=pdf.numPages;
-    if(pdf.numPages>1){$("pages").hidden=false;$("msg").textContent="اختر الصفحات التي تريدها."}
+    if(pdf.numPages>1){$("pages").hidden=false;$("msg").textContent=S("choose")}
     else await extract();
-  }catch(err){$("msg").textContent=err&&err.name==="PasswordException"?"الملف محمي بكلمة سر. اختر ملفاً غير محمي.":"تعذّرت قراءة الملف. جرّب ملفاً آخر."}
+  }catch(err){$("msg").textContent=err&&err.name==="PasswordException"?S("locked"):S("readFail")}
 };
 async function extract(){
   const n=pdf.numPages,a=Math.max(1,Math.min(n,+$("from").value||1)),b=Math.max(a,Math.min(n,+$("to").value||a));
-  $("msg").textContent="جارٍ استخراج النص…";
+  $("msg").textContent=S("extracting");
   try{
     let out="";
     for(let i=a;i<=b&&out.length<=MAX;i++){
@@ -228,14 +398,26 @@ async function extract(){
       out+=tc.items.map(it=>it.str+(it.hasEOL?"\n":"")).join("").normalize("NFKC")+"\n\n";
     }
     out=out.trim();$("input").value=out;
-    $("msg").textContent=!out?"لا يوجد نص في هذه الصفحات. غالباً هي صور ممسوحة ضوئياً.":out.length>MAX?"النص أطول من الحد. اختر صفحات أقل.":"تم استخراج النص. راجعه ثم اضغط «ابدأ التلوين».";
-  }catch(err){$("msg").textContent="تعذّر استخراج النص من هذا الملف."}
+    $("msg").textContent=!out?S("noText"):out.length>MAX?S("over"):S("extracted");
+  }catch(err){$("msg").textContent=S("exFail")}
 }
 $("extract").onclick=extract;
 
 $("text").style.setProperty("--size",size+"px");
 tray();renderList();
-$("where").textContent="يُحفظ عملك على هذا الجهاز.";
+let whereKey="whereLocal";
+function translate(){
+  $("app").lang=lang;$("app").dir=lang==="ar"||lang==="fa"?"rtl":"ltr";
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=S(e.dataset.t));
+  document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=S(e.dataset.p));
+  document.querySelectorAll("[data-a]").forEach(e=>e.setAttribute("aria-label",S(e.dataset.a)));
+  document.querySelectorAll("[data-n]").forEach(e=>e.setAttribute("aria-label",S("color")+" "+e.dataset.n));
+  $("where").textContent=S(whereKey);$("msg").textContent="";$("pages").hidden=true;renderList();
+}
+for(const [code,name] of LANGS){const o=document.createElement("option");o.value=code;o.textContent=name;$("lang").append(o)}
+$("lang").value=lang;
+$("lang").onchange=()=>{lang=chosen=$("lang").value;writeLocal();translate()};
+translate();
 (async()=>{
   try{
     if(!window.claude)return;
@@ -243,12 +425,12 @@ $("where").textContent="يُحفظ عملك على هذا الجهاز.";
     const uid=db&&user?await user.id():null;if(!uid)return;
     const c=db.collection("data/users/"+uid);
     const snap=await c.get();
-    const remote={};snap.docs.forEach(d=>{const x=d.data();if(x&&typeof x.text==="string")remote[d.id]={text:x.text,colors:{...x.colors},updated:x.updated||0}});
+    const remote={};snap.docs.forEach(d=>{const x=d.data();if(x&&typeof x.text==="string")remote[d.id]={text:x.text,colors:{...x.colors},ink:JSON.parse(JSON.stringify(x.ink||[])),updated:x.updated||0}});
     // newest copy wins; local-only or newer local texts are uploaded
     for(const id in docs){if(!remote[id]||docs[id].updated>remote[id].updated)dirty.add(id)}
     for(const id in remote){if(dirty.has(id)&&!docs[id])continue;if(!docs[id]||remote[id].updated>=docs[id].updated)docs[id]=remote[id]}
     col=c;writeLocal();renderList();flush();
-    $("where").textContent="يُحفظ عملك تلقائياً في حسابك.";
+    whereKey="whereAcc";$("where").textContent=S(whereKey);
   }catch(e){}
 })();
 })();
