@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ألوان الكلمات">
+<link rel="apple-touch-icon" href="icon.png">
+<style>body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px)}</style>
+</head><body>
+<title>ألوان الكلمات</title>
+<style>
+/* layout: top bar, one white reading sheet, fixed color tray at the bottom. White only, by request. */
+:root{color-scheme:light;--bg:#ffffff;--fg:#1b1d22;--mute:#6b7080;--line:#e6e7ec;--soft:#f5f6f8;--accent:#2f4bd8;--danger:#b42318}
+body{background:var(--bg);color:var(--fg);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 32px}
+h1{font-size:1.35rem;margin:0}
+h2{font-size:1rem;margin:28px 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+button,.filebtn{font:inherit;font-size:.95rem;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px;touch-action:manipulation}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+button[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+button.del{color:var(--danger)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,.filebtn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.filebtn{display:inline-flex;align-items:center}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+textarea{box-sizing:border-box;width:100%;min-height:38vh;font:inherit;font-size:17px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-block:14px 10px;resize:vertical}
+input[type=number]{font:inherit;font-size:16px;width:5em;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.note{color:var(--mute);font-size:.9rem;margin:8px 0}
+#msg{min-height:1.4em}
+.pages{background:var(--soft);border-radius:12px;padding:12px;margin-top:12px}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-block:6px}
+li .open{flex:1;min-width:0;border:0;text-align:start;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#text{font-size:var(--size,22px);line-height:2.1;margin-top:14px;padding-bottom:260px;-webkit-user-select:none;user-select:none;overflow-wrap:anywhere}
+#text p{margin:0;min-height:1em;white-space:pre-wrap;text-align:start}
+.w{cursor:pointer;border-radius:4px;touch-action:manipulation}
+#tray{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.06);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#tray .inner{max-width:44rem;margin:0 auto;display:grid;gap:8px}
+#tray .row{justify-content:center}
+#tray #swatches{display:grid;grid-template-columns:repeat(8,minmax(0,40px));justify-content:center;justify-items:center;align-items:center}
+.sw{width:100%;max-width:36px;height:auto;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--fg);border-color:var(--bg)}
+input[type=color]{box-sizing:border-box;width:100%;max-width:36px;aspect-ratio:1;border:1px dashed var(--mute);border-radius:50%;padding:4px;background:var(--bg);cursor:pointer}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+  <section id="home">
+    <h1>ألوان الكلمات</h1>
+    <textarea id="input" dir="auto" placeholder="الصق النص هنا: اضغط مطولاً ثم اختر «لصق»" aria-label="النص"></textarea>
+    <div class="row">
+      <button class="primary" id="start">ابدأ التلوين</button>
+      <label class="filebtn">فتح ملف PDF<input type="file" id="file" accept=".pdf,.txt,application/pdf,text/plain"></label>
+    </div>
+    <div class="pages" id="pages" hidden>
+      <div class="row">
+        <span id="pinfo"></span>
+        <label>من صفحة <input type="number" id="from" min="1"></label>
+        <label>إلى <input type="number" id="to" min="1"></label>
+        <button class="primary" id="extract">استخراج النص</button>
+      </div>
+    </div>
+    <p class="note" id="msg" role="status"></p>
+    <h2>نصوصي</h2>
+    <ul id="list"></ul>
+    <p class="note" id="empty">لا توجد نصوص بعد. أي نص تبدأ تلوينه يظهر هنا.</p>
+    <p class="note" id="where"></p>
+  </section>
+
+  <section id="reader" hidden>
+    <div class="row between">
+      <button id="back">رجوع</button>
+      <div class="row">
+        <button id="smaller" aria-label="تصغير الخط">أ−</button>
+        <button id="bigger" aria-label="تكبير الخط">أ+</button>
+      </div>
+    </div>
+    <p class="note" id="status" role="status">اختر لوناً من الأسفل ثم المس الكلمة. المسها مرة ثانية بنفس اللون لإزالته.</p>
+    <div id="text"></div>
+    <div id="tray">
+      <div class="inner">
+        <div class="row" id="swatches"></div>
+        <div class="row">
+          <button id="mText" aria-pressed="true">لون الخط</button>
+          <button id="mBg" aria-pressed="false">تظليل</button>
+          <button id="erase" aria-pressed="false">ممحاة</button>
+          <button id="undo" disabled>تراجع</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const MAX=30000, KEY="wordcolors.v1";
+const COLORS=[["#d92d20","أحمر"],["#e8710a","برتقالي"],["#e3b505","أصفر"],["#16833a","أخضر"],["#0b8fa8","فيروزي"],["#2456d6","أزرق"],["#7a36c9","بنفسجي"],["#d6327f","وردي"],["#8a5a2b","بني"],["#8f1d14","أحمر غامق"],["#f2766b","مرجاني"],["#f59bc4","وردي فاتح"],["#b0209e","أرجواني"],["#a78bfa","بنفسجي فاتح"],["#14307a","كحلي"],["#38a3f5","أزرق سماوي"],["#2dd4bf","نعناعي"],["#0f5132","أخضر غامق"],["#7cc424","أخضر فاتح"],["#808000","زيتي"],["#6b7280","رمادي"]];
+let docs={}, cur=null, color=COLORS[0][0], mode="T", erasing=false, history=[], size=22, pdf=null, pdfName="";
+let col=null, timer=null, chain=Promise.resolve();
+const dirty=new Set();
+
+function readLocal(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify({docs,size}));return true}catch(e){return false}}
+const saved=readLocal(); docs=saved.docs||{}; size=saved.size||22;
+
+function save(id){
+  dirty.add(id); const ok=writeLocal();
+  if(!col&&!ok) $("status").textContent="تعذّر الحفظ على هذا الجهاز.";
+  clearTimeout(timer); timer=setTimeout(flush,700);
+}
+function flush(){
+  clearTimeout(timer);
+  if(!col) return;
+  for(const id of [...dirty]){
+    dirty.delete(id);
+    chain=chain.then(()=>docs[id]?col.doc(id).set(docs[id]):col.doc(id).delete())
+      .catch(()=>{dirty.add(id);const t="تعذّر الحفظ في الحساب. سيعاد المحاولة مع التغيير التالي.";$("status").textContent=t;$("msg").textContent=t});
+  }
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
+
+function renderList(){
+  const ids=Object.keys(docs).sort((a,b)=>docs[b].updated-docs[a].updated);
+  $("list").replaceChildren(...ids.map(id=>{
+    const li=document.createElement("li"),o=document.createElement("button"),d=document.createElement("button");
+    o.className="open";o.dir="auto";o.textContent=docs[id].text.slice(0,80);o.onclick=()=>open(id);
+    d.className="del";d.textContent="حذف";
+    d.onclick=()=>{
+      if(d.dataset.sure){delete docs[id];save(id);renderList()}
+      else{d.dataset.sure="1";d.textContent="تأكيد الحذف";setTimeout(()=>{delete d.dataset.sure;d.textContent="حذف"},3500)}
+    };
+    li.append(o,d);return li;
+  }));
+  $("empty").hidden=ids.length>0;
+}
+
+function paint(el,v){
+  el.style.color="";el.style.backgroundColor="";
+  if(!v)return;
+  const c=v.slice(1);
+  if(v[0]==="T")el.style.color=c; else el.style.backgroundColor=c+"55";
+}
+function open(id){
+  cur=id;history=[];$("undo").disabled=true;
+  let n=0;
+  $("text").replaceChildren(...docs[id].text.split("\n").map(line=>{
+    const p=document.createElement("p");p.dir="auto";
+    for(const part of line.split(/(\s+)/)){
+      if(!part)continue;
+      if(/^\s+$/.test(part)){p.append(part);continue}
+      const s=document.createElement("span");s.className="w";s.textContent=part;s.dataset.i=n++;
+      paint(s,docs[id].colors[s.dataset.i]);p.append(s);
+    }
+    return p;
+  }));
+  $("home").hidden=true;$("reader").hidden=false;scrollTo(0,0);
+}
+$("text").addEventListener("click",e=>{
+  const s=e.target.closest(".w");if(!s||!docs[cur])return;
+  const i=s.dataset.i,c=docs[cur].colors,old=c[i]||"",want=mode+color;
+  const next=(erasing||old===want)?"":want;
+  if(next===old)return;
+  history.push([i,old]);$("undo").disabled=false;
+  apply(i,next,s);
+});
+function apply(i,v,el){
+  const d=docs[cur];if(v)d.colors[i]=v;else delete d.colors[i];
+  d.updated=Date.now();paint(el,v);save(cur);
+}
+$("undo").onclick=()=>{
+  const h=history.pop();if(!h)return;
+  apply(h[0],h[1],$("text").querySelector('[data-i="'+h[0]+'"]'));
+  $("undo").disabled=!history.length;
+};
+
+function tray(){
+  document.querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",String(!erasing&&b.dataset.c===color)));
+  $("mText").setAttribute("aria-pressed",String(!erasing&&mode==="T"));
+  $("mBg").setAttribute("aria-pressed",String(!erasing&&mode==="B"));
+  $("erase").setAttribute("aria-pressed",String(erasing));
+}
+for(const [c,name] of COLORS){
+  const b=document.createElement("button");b.className="sw";b.style.background=c;b.dataset.c=c;b.setAttribute("aria-label",name);
+  b.onclick=()=>{color=c;erasing=false;tray()};$("swatches").append(b);
+}
+const pick=document.createElement("input");pick.type="color";pick.id="custom";pick.value="#555555";pick.setAttribute("aria-label","لون آخر");
+pick.oninput=pick.onclick=()=>{color=pick.value;erasing=false;tray()};$("swatches").append(pick);
+$("mText").onclick=()=>{mode="T";erasing=false;tray()};
+$("mBg").onclick=()=>{mode="B";erasing=false;tray()};
+$("erase").onclick=()=>{erasing=!erasing;tray()};
+function setSize(n){size=Math.min(40,Math.max(15,n));$("text").style.setProperty("--size",size+"px");writeLocal()}
+$("smaller").onclick=()=>setSize(size-2);$("bigger").onclick=()=>setSize(size+2);
+$("back").onclick=()=>{flush();$("reader").hidden=true;$("home").hidden=false;renderList();scrollTo(0,0)};
+
+$("start").onclick=()=>{
+  const t=$("input").value.replace(/\r/g,"").trim();
+  if(!t){$("msg").textContent="الصق نصاً أولاً أو افتح ملفاً.";return}
+  if(t.length>MAX){$("msg").textContent="النص طويل ("+t.length+" حرفاً). الحد "+MAX+" حرف، فقسّمه إلى أجزاء.";return}
+  const id="t"+Date.now().toString(36);
+  docs[id]={text:t,colors:{},updated:Date.now()};
+  save(id);$("input").value="";$("msg").textContent="";open(id);
+};
+
+$("file").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  $("pages").hidden=true;$("msg").textContent="جارٍ فتح الملف…";
+  try{
+    if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){$("input").value=await f.text();$("msg").textContent="تم تحميل النص. اضغط «ابدأ التلوين».";return}
+    if(!window.pdfjsLib){$("msg").textContent="لم تُحمّل أداة قراءة PDF. تأكد من الاتصال وأعد فتح الصفحة.";return}
+    pdf=await pdfjsLib.getDocument({isEvalSupported:false,data:new Uint8Array(await f.arrayBuffer())}).promise;
+    $("pinfo").textContent="عدد الصفحات: "+pdf.numPages;
+    $("from").value=1;$("to").value=Math.min(pdf.numPages,5);
+    $("from").max=$("to").max=pdf.numPages;
+    if(pdf.numPages>1){$("pages").hidden=false;$("msg").textContent="اختر الصفحات التي تريدها."}
+    else await extract();
+  }catch(err){$("msg").textContent=err&&err.name==="PasswordException"?"الملف محمي بكلمة سر. اختر ملفاً غير محمي.":"تعذّرت قراءة الملف. جرّب ملفاً آخر."}
+};
+async function extract(){
+  const n=pdf.numPages,a=Math.max(1,Math.min(n,+$("from").value||1)),b=Math.max(a,Math.min(n,+$("to").value||a));
+  $("msg").textContent="جارٍ استخراج النص…";
+  try{
+    let out="";
+    for(let i=a;i<=b&&out.length<=MAX;i++){
+      const tc=await (await pdf.getPage(i)).getTextContent();
+      out+=tc.items.map(it=>it.str+(it.hasEOL?"\n":"")).join("").normalize("NFKC")+"\n\n";
+    }
+    out=out.trim();$("input").value=out;
+    $("msg").textContent=!out?"لا يوجد نص في هذه الصفحات. غالباً هي صور ممسوحة ضوئياً.":out.length>MAX?"النص أطول من الحد. اختر صفحات أقل.":"تم استخراج النص. راجعه ثم اضغط «ابدأ التلوين».";
+  }catch(err){$("msg").textContent="تعذّر استخراج النص من هذا الملف."}
+}
+$("extract").onclick=extract;
+
+$("text").style.setProperty("--size",size+"px");
+tray();renderList();
+$("where").textContent="يُحفظ عملك على هذا الجهاز.";
+(async()=>{
+  try{
+    if(!window.claude)return;
+    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    const uid=db&&user?await user.id():null;if(!uid)return;
+    const c=db.collection("data/users/"+uid);
+    const snap=await c.get();
+    const remote={};snap.docs.forEach(d=>{const x=d.data();if(x&&typeof x.text==="string")remote[d.id]={text:x.text,colors:{...x.colors},updated:x.updated||0}});
+    // newest copy wins; local-only or newer local texts are uploaded
+    for(const id in docs){if(!remote[id]||docs[id].updated>remote[id].updated)dirty.add(id)}
+    for(const id in remote){if(dirty.has(id)&&!docs[id])continue;if(!docs[id]||remote[id].updated>=docs[id].updated)docs[id]=remote[id]}
+    col=c;writeLocal();renderList();flush();
+    $("where").textContent="يُحفظ عملك تلقائياً في حسابك.";
+  }catch(e){}
+})();
+})();
+</script>
+
+</body></html>
